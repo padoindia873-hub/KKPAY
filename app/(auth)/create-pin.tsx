@@ -11,7 +11,7 @@ export default function CreatePin() {
   const [confirmPin, setConfirmPin] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { completeLogin } = useAuthStore(); // ✅ completeLogin import karo
 
   const handleSetPin = () => {
     if (pin.length !== 4 || confirmPin.length !== 4) {
@@ -24,11 +24,16 @@ export default function CreatePin() {
     }
 
     setLoading(true);
-    // Future: call authService.setPin(user?.id || '', pin)
+    
+    // Simulate API call to save PIN
     setTimeout(() => {
-      setLoading(false);
-      Alert.alert('Success', 'PIN set successfully!');
+      // ✅ completeLogin() call karo - isAuthenticated = true ho jayega
+      completeLogin();
+      
+      // ✅ FIR home par jao
       router.replace('/(tabs)');
+      
+      setLoading(false);
     }, 1200);
   };
 

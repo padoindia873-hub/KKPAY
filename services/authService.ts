@@ -17,8 +17,8 @@ export const authService = {
     // simulate API delay
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // Dummy logic
-    if (otp === "1234") {
+    // Dummy logic - accept any 6-digit OTP for demo
+    if (otp.length === 6 && /^\d{6}$/.test(otp)) {
       return {
         success: true,
         user: {

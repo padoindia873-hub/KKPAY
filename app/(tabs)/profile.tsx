@@ -44,7 +44,11 @@ export default function ProfileScreen() {
       <View style={styles.balanceSection}>
         <Text style={styles.balanceLabel}>Wallet Balance</Text>
         <Text style={styles.balanceAmount}>₹ 48,750.00</Text>
-        <KKButton title="Add Money" style={styles.addMoneyBtn} />
+        <KKButton
+          title="Add Money"
+          style={styles.addMoneyBtn}
+          onPress={() => router.push('/payment/add-money')}
+        />
       </View>
 
       {/* Menu Items */}

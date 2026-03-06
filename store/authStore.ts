@@ -6,7 +6,9 @@ type AuthState = {
   isAuthenticated: boolean;
   user: { phone?: string; name?: string } | null;
   isLoading: boolean;
-  login: (phone: string, otp: string) => Promise<boolean>;
+
+  verifyOtp: (phone: string, otp: string) => Promise<boolean>;
+  completeLogin: () => void;
   logout: () => void;
   checkAuth: () => Promise<void>;
 };
@@ -14,32 +16,39 @@ type AuthState = {
 export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   user: null,
-  isLoading: true, // start true
+  isLoading: true,
 
-  login: async (phone, otp) => {
-    set({ isLoading: true });
+  verifyOtp: async (phone, otp) => {
     try {
+      console.log('Verifying OTP:', { phone, otp });
       const response = await authService.verifyOtp(phone, otp);
+
       if (response.success) {
-        set({ isAuthenticated: true, user: response.user, isLoading: false });
+        console.log('OTP verified, user:', response.user);
+        set({ user: response.user });
         return true;
       }
-      set({ isLoading: false });
+
+      console.log('OTP verification failed');
       return false;
-    } catch {
-      set({ isLoading: false });
+    } catch (error) {
+      console.error('OTP verification error:', error);
       return false;
     }
   },
 
+  completeLogin: () => {
+    console.log('completeLogin called - setting isAuthenticated to true');
+    set({ isAuthenticated: true });
+  },
+
   logout: () => {
-    set({ isAuthenticated: false, user: null, isLoading: false });
+    set({ isAuthenticated: false, user: null });
   },
 
   checkAuth: async () => {
-    set({ isLoading: true });
-    // Mock delay (real mein storage check karoge)
-    await new Promise(r => setTimeout(r, 800));
+    console.log('checkAuth called');
+    await new Promise((r) => setTimeout(r, 500));
     set({ isLoading: false });
   },
 }));

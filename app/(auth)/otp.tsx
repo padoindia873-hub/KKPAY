@@ -1,4 +1,4 @@
-// app/(auth)/otp.tsx - Premium OTP Verification Screen with Home Redirect
+// app/(auth)/otp.tsx - Premium OTP Verification Screen with PIN Flow
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -24,7 +24,7 @@ export default function OtpScreen() {
   const [resendLoading, setResendLoading] = useState(false);
   const inputs = useRef<TextInput[]>([]);
   const router = useRouter();
-  const { login } = useAuthStore();
+  const { verifyOtp } = useAuthStore(); // ✅ verifyOtp use kar rahe hain
 
   useEffect(() => {
     if (inputs.current[0]) {
@@ -50,33 +50,29 @@ export default function OtpScreen() {
   };
 
   const handleVerify = async () => {
-    const otpValue = otp.join('');
-    if (otpValue.length !== 6) {
-      Alert.alert('Incomplete OTP', 'Please enter all 6 digits');
-      return;
+  const otpValue = otp.join('');
+
+  if (otpValue.length !== 6) {
+    Alert.alert('Incomplete OTP', 'Please enter all 6 digits');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const success = await verifyOtp(phone || '', otpValue);
+
+    if (success) {
+      router.replace('/(auth)/create-pin');
+    } else {
+      Alert.alert('Invalid OTP', 'Incorrect OTP');
     }
-
-    setLoading(true);
-
-    try {
-      const success = await login(phone || '', otpValue);
-
-      if (success) {
-        // OTP sahi hone ke baad direct HOME dashboard pe redirect
-        router.replace('/(tabs)');   // Yeh home screen kholega (index.tsx in tabs)
-      } else {
-        Alert.alert('Invalid OTP', 'The code you entered is incorrect. Please try again.');
-        setOtp(['', '', '', '', '', '']);
-        inputs.current[0]?.focus();
-      }
-    } catch (error) {
-      console.error('OTP verification error:', error);
-      Alert.alert('Error', 'Something went wrong during verification. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  } catch (err) {
+    console.log(err);
+  } finally {
+    setLoading(false);
+  }
+};
   const handleResend = async () => {
     setResendLoading(true);
 
